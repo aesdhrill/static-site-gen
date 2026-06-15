@@ -1,9 +1,9 @@
 import unittest
 from textnode import TextType, TextNode
-from text_parse import split_nodes_delimiter
+from text_parse import split_nodes_delimiter, extract_markdown_images, extract_markdown_links
 
 
-class TestTextParse(unittest.TestCase):
+class TestMdInlineParse(unittest.TestCase):
     def test_code_split_basic(self):
         node = TextNode("This is `code` here", TextType.TEXT)
 
@@ -63,6 +63,8 @@ class TestTextParse(unittest.TestCase):
 
         self.assertEqual(result, expected)
 
+
+class TestMdImageLinkParse(unittest.TestCase):
     def test_unmatched_delimiter(self):
         node = TextNode("This is `broken text", TextType.TEXT)
 
@@ -96,3 +98,155 @@ class TestTextParse(unittest.TestCase):
         ]
 
         self.assertEqual(result, expected)
+
+
+    def test_extract_single_image(self):
+        text = "This is an image ![rick roll](https://i.imgur.com/aKaOqIh.gif)"
+
+        self.assertEqual(
+            extract_markdown_images(text),
+            [("rick roll", "https://i.imgur.com/aKaOqIh.gif")]
+        )
+
+    def test_extract_multiple_images(self):
+        text = (
+            "![one](https://example.com/1.png) "
+            "and "
+            "![two](https://example.com/2.png)"
+        )
+
+        self.assertEqual(
+            extract_markdown_images(text),
+            [
+                ("one", "https://example.com/1.png"),
+                ("two", "https://example.com/2.png"),
+            ]
+        )
+
+    def test_extract_no_images(self):
+        text = "There are no images here"
+
+        self.assertEqual(
+            extract_markdown_images(text),
+            []
+        )
+
+    def test_extract_images_ignores_links(self):
+        text = (
+            "![cat](cat.jpg) "
+            "[google](https://google.com)"
+        )
+
+        self.assertEqual(
+            extract_markdown_images(text),
+            [
+                ("cat", "cat.jpg")
+            ]
+        )
+
+    def test_extract_single_link(self):
+        text = "Visit [Google](https://google.com)"
+
+        self.assertEqual(
+            extract_markdown_links(text),
+            [
+                ("Google", "https://google.com")
+            ]
+        )
+
+
+    def test_extract_multiple_links(self):
+        text = (
+            "[Google](https://google.com) "
+            "and "
+            "[GitHub](https://github.com)"
+        )
+
+        self.assertEqual(
+            extract_markdown_links(text),
+            [
+                ("Google", "https://google.com"),
+                ("GitHub", "https://github.com"),
+            ]
+        )
+
+    def test_extract_no_links(self):
+        text = "plain text"
+
+        self.assertEqual(
+            extract_markdown_links(text),
+            []
+        )
+
+    def test_extract_links_ignores_images(self):
+        text = (
+            "![cat](cat.jpg) "
+            "[Google](https://google.com)"
+        )
+
+        self.assertEqual(
+            extract_markdown_links(text),
+            [
+                ("Google", "https://google.com")
+            ]
+        )
+
+    def test_adjacent_links(self):
+        text = (
+            "[one](https://one.com)"
+            "[two](https://two.com)"
+        )
+
+        self.assertEqual(
+            extract_markdown_links(text),
+            [
+                ("one", "https://one.com"),
+                ("two", "https://two.com"),
+            ]
+        )
+
+    def test_mixed_markdown(self):
+        text = (
+            "Text "
+            "![img1](a.png) "
+            "[google](https://google.com) "
+            "![img2](b.png)"
+        )
+
+        self.assertEqual(
+            extract_markdown_images(text),
+            [
+                ("img1", "a.png"),
+                ("img2", "b.png"),
+            ]
+        )
+
+        self.assertEqual(
+            extract_markdown_links(text),
+            [
+                ("google", "https://google.com"),
+            ]
+        )
+
+    def test_mixed_markdown(self):
+        text = (
+            "Text "
+            "![img1](a.png) "
+            "[google](https://google.com) "
+            "![img2](b.png)"
+        )
+
+        self.assertEqual(
+            extract_markdown_images(text),
+            [
+                ("img1", "a.png"),
+                ("img2", "b.png"),
+            ]
+        )
+
+        self.assertEqual(
+            extract_markdown_links(text),
+            [
+                ("google", "https://google.com"),
+            ]
+        )

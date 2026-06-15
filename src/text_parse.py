@@ -1,5 +1,26 @@
+import re
 from textnode import TextNode, TextType
 #from htmlnode import LeafNode, ParentNode
+
+def extract_markdown_images(text)-> list[tuple[str,str]]:
+    # text = "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
+    if '!' not in text:
+        return []
+
+    urls = re.findall(r"!\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
+    # my version
+    # urls = re.findall(r"\!\[(.*?)\]\((.*?)\)", text)
+    
+    return urls
+
+
+
+def extract_markdown_links(text)-> list[tuple[str,str]]:
+    # my version
+    # urls = re.findall(r"(?<!!)\[(.*?)\]\((.*?)\)", text)
+    urls = re.findall(r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
+    
+    return urls
 
 
 def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: TextType)-> list[TextNode]:
@@ -32,3 +53,5 @@ def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: 
             text_len = len(parsed_text)
 
     return new_nodes
+
+
